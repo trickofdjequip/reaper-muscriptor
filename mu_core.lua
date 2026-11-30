@@ -253,19 +253,40 @@ function M.show_settings()
 
   local template = f[9] or ""
   template = template:gsub("^%s+", ""):gsub("%s+$", "")
+
+  local demucs = f[8] or ""
+  demucs = demucs:gsub("^%s+", ""):gsub("%s+$", "")
+  if demucs == "" then demucs = DEFAULTS.demucs end
+
+  -- A comma typed into one of the earlier fields shifts everything after it,
+  -- which is how a whole separator command ends up inside the template. Cross
+  -- check the placeholders so a broken dialog result never gets saved.
+  local problems = {}
   if not (template:find("{audio}", 1, true) and template:find("{midi}", 1, true)) then
-    -- A comma typed into one of the earlier fields shifts everything after it.
-    -- Never overwrite a working configuration that way.
+    problems[#problems + 1] = "the command template must contain {audio} and {midi}"
+  end
+  if template:find("{outdir}", 1, true) then
+    problems[#problems + 1] =
+      "the command template contains {outdir} - that belongs to the separate command"
+  end
+  if not (demucs:find("{audio}", 1, true) and demucs:find("{outdir}", 1, true)) then
+    problems[#problems + 1] = "the separate command must contain {audio} and {outdir}"
+  end
+  if demucs:find("{midi}", 1, true) then
+    problems[#problems + 1] =
+      "the separate command contains {midi} - that belongs to the command template"
+  end
+
+  if #problems > 0 then
+    local message = table.concat(problems, "\n") .. "\n\nNothing was changed.\n\n" ..
+      "Tip: keep commas out of the command fields (a comma in an earlier\n" ..
+      "field shifts all the ones after it). If a command needs commas, put\n" ..
+      "it in a .cmd/.sh file and point the field at that file."
     if s.configured then
-      reaper.MB(
-        "The command template must contain both {audio} and {midi}.\n" ..
-        "Nothing was changed.\n\n" ..
-        "Tip: separate instrument names with spaces, not commas, and keep\n" ..
-        "commas out of the command template (put such a command in a\n" ..
-        ".cmd/.sh file and point the template at that file).", "MuScriptor", 0)
+      reaper.MB(message, "MuScriptor", 0)
       return false
     end
-    template = DEFAULTS.template
+    template, demucs = DEFAULTS.template, DEFAULTS.demucs
   end
 
   local instruments, unknown, ambiguous = M.normalize_instruments(f[6])
@@ -292,13 +313,9 @@ function M.show_settings()
   M.put("instruments", instruments)
   local velocity = (f[7] or ""):lower():gsub("%s", "")
   M.put("velocity", (velocity == "audio" or velocity == "1") and "audio" or "off")
-  local demucs = f[8] or ""
-  demucs = demucs:gsub("^%s+", ""):gsub("%s+$", "")
-  if demucs == "" or not demucs:find("{audio}", 1, true) then demucs = DEFAULTS.demucs end
   M.put("demucs", demucs)
   M.put("template", template)
-  M.put("configured", "1")
-  return true
+  M.put("configured", "1") return true
 end
 
 ---------------------------------------------------------------------------
@@ -1199,6 +1216,35 @@ function M.import_audio(path, position, name)
   end
   reaper.UpdateArrange()
   return item
+end
+
+-- A quick sanity check of the stored commands, so a mis-filled settings dialog
+-- fails with a clear message instead of rendering and running nonsense.
+-- Returns nil when everything looks usable.
+function M.check_commands(s)
+  s = s or M.settings()
+  local problems = {}
+  local template = tostring(s.template or "")
+  local demucs = tostring(s.demucs or "")
+
+  if not (template:find("{audio}", 1, true) and template:find("{midi}", 1, true)) then
+    problems[#problems + 1] = "command template: {audio} and/or {midi} are missing"
+  end
+  if template:find("{outdir}", 1, true) then
+    problems[#problems + 1] = "command template contains {outdir} (that is the separate command)"
+  end
+  if demucs ~= "" then
+    if not (demucs:find("{audio}", 1, true) and demucs:find("{outdir}", 1, true)) then
+      problems[#problems + 1] = "separate command needs {audio} and {outdir}"
+    end
+    if demucs:find("{midi}", 1, true) then
+      problems[#problems + 1] = "separate command contains {midi} (that is the command template)"
+    end
+  end
+
+  if #problems == 0 then return nil end
+  return "MuScriptor is not configured correctly:\n\n  " .. table.concat(problems, "\n  ")
+    .. "\n\nOpen MuScriptor Settings and fix the fields."
 end
 
 return M

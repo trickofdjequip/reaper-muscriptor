@@ -237,6 +237,7 @@ biquad) вокруг его типичной области: бас ~110 Гц, �
 | MIDI «не там» | проверьте, что рендер идёт с `render source = item`; take FX, меняющие тайминг, применяются |
 | Ошибка `--bpm` вне 20–400 | темп проекта в точке итема вне диапазона muscriptor — переключитесь на `timing = detect` |
 | Не импортировалось | посмотрите `out.log`; MIDI лежит рядом и его можно перетащить руками |
+| «`audio` is not recognized…» / «MuScriptor is not configured correctly» | в диалоге настроек поехали поля (запятая в одном из них сдвигает следующие). Откройте `MuScriptor Settings` и проверьте, что в `command template` только команда muscriptor, а команда Demucs — в `separate command` |
 
 ## Ограничения
 

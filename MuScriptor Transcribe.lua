@@ -209,6 +209,12 @@ local function main()
     return
   end
 
+  local problem = core.check_commands(settings)
+  if problem then
+    reaper.MB(problem, "MuScriptor", 0)
+    return
+  end
+
   local count = reaper.CountSelectedMediaItems(0)
   if count == 0 then
     reaper.MB("Select one or more audio items first.", "MuScriptor", 0)
