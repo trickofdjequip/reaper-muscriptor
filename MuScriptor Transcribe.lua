@@ -99,6 +99,8 @@ local function finish_item(code)
     return false, string.format("Could not import the MIDI for \"%s\": %s",
       S.label, tostring(err))
   end
+  -- the rendered WAV was only needed until now
+  core.remove_file(S.audio)
   return true
 end
 

@@ -1247,4 +1247,19 @@ function M.check_commands(s)
     .. "\n\nOpen MuScriptor Settings and fix the fields."
 end
 
+-- Housekeeping: the rendered WAV and the separator's raw output are only
+-- needed until the result is imported, and they are large (tens of MB each).
+function M.remove_file(path)
+  if path and path ~= "" then os.remove(path) end
+end
+
+function M.remove_dir(path)
+  if not path or path == "" then return end
+  if M.is_win() then
+    os.execute('rmdir /s /q "' .. path:gsub("/", "\\") .. '" >nul 2>&1')
+  else
+    os.execute("rm -rf " .. quote_posix(path) .. " >/dev/null 2>&1")
+  end
+end
+
 return M

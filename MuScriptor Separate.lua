@@ -128,6 +128,10 @@ local function import_stems()
   if imported == 0 then
     return false, "no stem could be imported:\n" .. table.concat(problems, "\n")
   end
+  -- stems are kept (the project may reference them); the separator's own
+  -- output and the rendered WAV are not needed any more
+  core.remove_dir(S.outdir)
+  core.remove_file(S.audio)
   reaper.ShowConsoleMsg(string.format("MuScriptor: %d stem(s) for %s\n  %s\n",
     imported, S.label, dest))
   return true
