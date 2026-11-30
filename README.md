@@ -4,14 +4,11 @@
 
 
 Оболочка (ReaScript на Lua) для локального транскриптора
-[**MuScriptor**](https://github.com/muscriptor/muscriptor): действие берёт
+[**MuScriptor**](https://github.com/muscriptor/muscriptor): берёт
 выделенный аудио-итем, рендерит его во временный WAV, запускает
 `muscriptor transcribe` и вставляет полученный MIDI новыми дорожками —
 **точно под оригинал по времени**.
 
-```
-выделил итем → действие → рендер WAV → muscriptor → MIDI под аудио
-```
 
 ## Что нужно
 
@@ -19,7 +16,7 @@
 | --- | --- |
 | REAPER 6.0+ (Windows / macOS / Linux) | основной хост; отлажено на Windows |
 | [uv](https://docs.astral.sh/uv/) (или обычный Python + pip) | `uvx` сам поставит muscriptor и его зависимости |
-| Аккаунт Hugging Face + принятая лицензия модели | веса модели под CC BY-NC 4.0 (некоммерческое использование) |
+| Аккаунт Hugging Face + принятая лицензия модели | модель под CC BY-NC 4.0 (некоммерческое использование) |
 | GPU NVIDIA — опционально | на CPU работает, но медленнее (берите `--model small`) |
 
 Подготовка один раз, в обычном терминале:
