@@ -2,6 +2,7 @@
 
 [English version](README.en.md).
 
+Я НАВАЙБКОДИЛ ЭТО, ДРУЗЬЯ! БЕЗ ПРИТЕНЗИЙ НА ТО, ЧТО Я ЧТО ТО ПОНИМАЮ ;) 
 
 Оболочка (ReaScript на Lua) для локального транскриптора
 [**MuScriptor**](https://github.com/muscriptor/muscriptor): берёт
