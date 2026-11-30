@@ -1,0 +1,6 @@
+*.bak
+*.rpp-bak
+*.RPP-bak
+.DS_Store
+Thumbs.db
+desktop.ini
